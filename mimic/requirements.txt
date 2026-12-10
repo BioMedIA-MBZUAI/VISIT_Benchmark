@@ -1,0 +1,17 @@
+# Encounter runs and scoring (Python 3.11). Versions are the ones the paper's runs used;
+# nearby versions should work.
+numpy>=2.3
+pandas>=3.1
+scikit-learn>=1.9
+pydicom>=3.0          # CXR DICOM -> PNG for the vision reader
+Pillow>=12.3
+# ECG readout (NeuroKit2 intervals + ECGFounder); a CUDA GPU is recommended
+torch>=2.13
+wfdb>=4.3
+neurokit2>=0.3
+PyWavelets>=1.8
+scipy>=1.17
+# Not pip packages:
+#   ffmpeg + ffprobe on PATH (echo clips -> stills)
+#   vLLM in its own environment for serving the models (serving/serve_vllm.sh):
+#   vllm==0.31 for every model; Inkling 2 Mini needs a vLLM nightly (>= 0.34).

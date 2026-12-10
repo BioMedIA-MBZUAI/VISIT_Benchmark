@@ -1,0 +1,9 @@
+# Cases left out of batch runs (run_all_cases.py). One CancerVerse ID per line.
+# Delete a line to put the case back (case_index still finds every case).
+
+# CT folders with no row in the reference-report CSV are already outside the
+# cohort: CV_00000122, CV_00002447, CV_00018274.
+
+# No cached nnU-Net lesion mask.
+CV_00000863
+CV_00000973

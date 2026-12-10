@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.env
+
+# Data, model weights and run outputs never go in the repo (MIMIC data use agreement).
+data/
+models/
+outputs/
+work/
+cases/
+media/
+*.jsonl
+*.csv
+*.csv.gz
+*.nii
+*.nii.gz
+*.dcm
+*.pt
+*.pth
+*.npy
+*.log
+mimic/results/*.md
+mimic/results/*.json

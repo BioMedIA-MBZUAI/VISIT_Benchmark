@@ -1,0 +1,11 @@
+# Driver (encounters, judging, aggregation)
+nibabel>=5
+numpy>=1.24
+scipy>=1.10
+openai>=1
+
+# Worker env (CANCER_NNUNET_CONDA_ENV): segmentation and NV-Reason-CT
+torch>=2.1
+transformers>=4.45
+nnunetv2>=2.5
+TotalSegmentator>=2.4
