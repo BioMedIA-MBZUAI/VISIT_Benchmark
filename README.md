@@ -2,7 +2,7 @@
 
 Code for the paper's agentic clinical encounters. In each encounter an LLM physician interviews a simulated patient, calls imaging and chart tools, and writes a report. The report is then graded by LLM judges.
 
-![Overview](assets/overview.png)
+![Overview](assets/visit_framework.png)
 
 ## Contents
 
