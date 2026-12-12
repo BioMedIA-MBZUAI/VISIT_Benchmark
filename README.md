@@ -1,4 +1,4 @@
-# VISIT: : Process-Level Benchmarking of Multimodal LLM Agents as Physicians, from Interview to Interpretation
+# VISIT: Process-Level Benchmarking of Multimodal LLM Agents as Physicians, from Interview to Interpretation
 
 In each encounter an LLM physician interviews a simulated patient, calls imaging and chart tools, and writes a report. The report is then graded by LLM judges.
 
