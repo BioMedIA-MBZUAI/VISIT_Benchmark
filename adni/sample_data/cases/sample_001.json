@@ -1,0 +1,63 @@
+{
+  "case_id": "sample_001",
+  "source": "synthetic",
+  "patient_visible": {
+    "case_id": "sample_001",
+    "age": 73,
+    "sex": "Female",
+    "education_years": 16
+  },
+  "tool_data": {
+    "data_availability": {
+      "demographics": true,
+      "clinical_history": true,
+      "cognitive_assessments": true,
+      "mri_features": true,
+      "csf_biomarkers": true,
+      "amyloid_pet": true,
+      "tau_pet": false,
+      "longitudinal_data": false
+    },
+    "demographics": {
+      "marital_status": "Married"
+    },
+    "clinical_history": {
+      "family_history_of_dementia": null,
+      "current_medications": [],
+      "relevant_conditions": [
+        "Hypertension"
+      ]
+    },
+    "cognitive_assessments": {
+      "visit": "current_visit",
+      "mmse": 25,
+      "moca": 21,
+      "cdr_global": 0.5,
+      "faq": 5,
+      "adas_cog_13": 18.0
+    },
+    "mri_features": {
+      "visit": "current_visit",
+      "hippocampal_volume_mm3": 6100.0,
+      "ventricular_volume_mm3": 44000.0,
+      "intracranial_volume_mm3": 1450000.0
+    },
+    "biomarkers": {
+      "csf": {
+        "visit": "current_visit",
+        "assay": "synthetic_placeholder",
+        "abeta42_pg_ml": 820.0,
+        "abeta40_pg_ml": 14000.0,
+        "abeta42_abeta40_ratio": 0.0586,
+        "ptau181_pg_ml": 32.0,
+        "ttau_pg_ml": 310.0
+      },
+      "amyloid_pet": {
+        "visit": "current_visit",
+        "centiloid": 42.0
+      },
+      "tau_pet": null
+    },
+    "longitudinal_data": {}
+  }
+}

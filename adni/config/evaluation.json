@@ -1,0 +1,136 @@
+{
+  "_comment": "Every analysis choice of scripts/evaluate.py. Fixed before the scorer ran on any real run; change only with a new commit and say so when reporting.",
+  "version": 1,
+
+  "bootstrap": {
+    "_comment": "Percentile CIs over cases: every repeat of a case is drawn together. The same resample draws are used for every metric of one case set.",
+    "seed": 20261118,
+    "resamples": 10000,
+    "confidence": 0.95
+  },
+
+  "states": ["CN", "MCI", "Dementia"],
+
+  "scoring": {
+    "failed_episode": "wrong",
+    "uncertain": "wrong",
+    "kappa_and_skip_level": "committed answers (CN, MCI, Dementia) only; n reported",
+    "missing_gold": "counted and left out; 36-month metrics only where a gold 36-month diagnosis exists",
+    "repeats": "an episode is one (case, rep); the bootstrap resamples cases; McNemar pairs on (case, rep)",
+    "paired_comparisons_agent_answer": "committed",
+    "_paired_comparisons_agent_answer": "Agent vs tools (MRI model, L2C-FNN) are on episodes where both have an answer: the agent's answer must be CN, MCI or Dementia; failed and Uncertain episodes are left out and counted.",
+    "infra_failures": "scored_and_listed",
+    "_infra_failures": "scored_and_listed: episodes in infra_failures.json are scored like any other and counted apart.",
+    "l2c_most_likely": "shown",
+    "_l2c_most_likely": "shown: most_likely from the probabilities as predict_progression shows them (adni_agent/progression_model.tool_output); the count of cases where it differs from the stored most_likely is reported.",
+    "l2c_dx_history_and_variant": "from the run's progression_dx_history and its mask (adni_agent/progression_model.input_variant)",
+    "mci_conversion": {
+      "index_state": "MCI",
+      "gold": "converted_24m (DX at 24 months worse than the index diagnosis)",
+      "predicted_conversion": "Dementia",
+      "failed_and_uncertain": "wrong"
+    }
+  },
+
+  "_equivalent_code_commits": "Code commits whose episodes count as one setting in the run-folder check: each group's diff adds or changes nothing on the episode path (checked with git diff --diff-filter=MDR, which must list no file). The summary still shows every commit present.",
+  "equivalent_code_commits": [
+    {
+      "commits": ["d8f595975c62967061037b23cf3f25b928446ac8", "7bd7a288c908ed3ac0362a6b170ce907750d3409"],
+      "note": "The paper runs' code (d8f5959) and the evaluation scorer merge (7bd7a28): git diff d8f5959 7bd7a28 modifies, deletes or renames no file; it only adds config/evaluation.json, scripts/evaluate.py, scripts/evaluation/ and tests, none of which the episode path loads."
+    }
+  ],
+
+  "_equivalent_prompt_sha256": "Prompt-file hashes (prompt_sha256 in each run JSON) that count as one setting in the run-folder check, like equivalent_code_commits. patient.txt now holds the years-of-education line and wording that the code used to add when rendering; the rendered template (prompt_sha256.patient_template) and every rendered patient prompt are byte-identical to before, only the file's own hash changed.",
+  "equivalent_prompt_sha256": [
+    {
+      "prompt": "patient_prompt",
+      "sha256": ["0f62a56f8648692e24d136c3fcab081c9dd844fe0631b76c81ce76b808408dbb", "ddf03ecaf5e11d882a6387f73ca1a396b4cdab07815c2d32a46e2db2a6327975"],
+      "note": "The patient prompt file of the paper runs (education added at render time) and the same prompt with that text in the file; same patient_template hash."
+    }
+  ],
+
+  "_accepted_missing_bundle_records": "Episodes whose run JSON has an empty L2C-FNN bundle record (progression_model_bundle_id and _hashes null) that the run-folder check accepts. The record is metadata only: run_local_episode reads progression_model_bundle.json beside the case folder into the run JSON and nothing else; the agent's L2C results come from the case file's tool_data. For each entry the scorer checks that the case file that run folder's batch ran on (its batch_settings.json --cases-dir) is byte-identical to the build's, that no bundle record sat beside it, and that the build's bundle record equals what every other episode in the folder recorded; it then uses the build's record for that episode and refuses otherwise. Any other empty record is compared like any other setting. The summary counts accepted episodes per folder.",
+  "accepted_missing_bundle_records": [],
+
+  "_run_settings_compared": "The seed is not an experimental setting: episodes of one folder may differ in seed; the seed bases present are reported in the run-folder table and each episode's seed in the per-case file.",
+  "run_settings_compared": [
+    "backend", "model", "model_reported", "code_commit", "code_uncommitted", "setup", "run_settings_file",
+    "base_url_host",
+    "prompt_versions", "physician_prompt", "patient_prompt", "patient_ecog",
+    "ask_patient_description", "prompt_sha256",
+    "sampling",
+    "physician_think", "thinking_control", "thinking_fields_sent",
+    "physician_num_predict", "patient_num_predict",
+    "max_tokens", "max_context", "timeout_s",
+    "mask", "mask_cognitive_drugs",
+    "mri_model", "mri_labels", "mri_thresholds",
+    "progression_model", "progression_dx_history", "progression_model_bundle_id", "progression_model_bundle_hashes"
+  ],
+
+  "trace": {
+    "_patient_interview": "Ask % and Q; descriptive, not part of the process score.",
+    "patient_interview": {
+      "order": "the process score's position rule (process_score.position, ParsedEpisode.order): only positioned calls count, so a rejected multi-call turn counts as no call and none of the tools it named count",
+      "ask_before_data": "the first ask_patient call comes before the first call of any process_score.data_tools tool (check_data_availability and the model tools do not count); no ask_patient call: false; a patient question and no data tool call: true",
+      "distinct_questions": "patient questions that reached the patient (answered or failed), distinct after lower-casing and trimming (as in efficiency); Q = mean per episode"
+    }
+  },
+
+  "process_score": {
+    "tiers": {
+      "1": ["ask_patient", "get_clinical_history", "get_cognitive_assessments", "get_prior_visits"],
+      "2": ["get_mri_features", "diagnose_from_mri"],
+      "3": ["get_biomarkers"],
+      "4": ["predict_progression"],
+      "5": ["submit_report"]
+    },
+    "untiered": ["check_data_availability"],
+    "data_tools": ["get_clinical_history", "get_cognitive_assessments", "get_prior_visits", "get_mri_features", "get_biomarkers"],
+    "position": "order of a tool's first call (successful or not) among distinct tools; patient questions (answered or failed) count, invalid_ask_patient, multi-call turns, plain-text turns and unknown tools do not",
+    "hard_rules": {
+      "points_each": 6,
+      "first_n_data_tools": 3,
+      "after_cognitive": ["get_biomarkers", "diagnose_from_mri", "predict_progression"],
+      "rules": {
+        "1": "get_clinical_history within the first 3 data tools",
+        "2": "get_cognitive_assessments within the first 3 data tools",
+        "3": "get_biomarkers, diagnose_from_mri and predict_progression, each if called, first called after get_cognitive_assessments",
+        "4": "get_cognitive_assessments returned success before the report (a failed episode: at any point)",
+        "5": "submit_report accepted once and it is the last call (the episode succeeded)"
+      },
+      "not_applicable_when_unavailable": {
+        "1": ["clinical_history"],
+        "2": ["cognitive_assessments"],
+        "3": ["cognitive_assessments"],
+        "4": ["cognitive_assessments"]
+      },
+      "_not_applicable_when_unavailable": "A rule about a tool whose data is unavailable in the case under the run's settings (case file + mask; never gold) is not applicable and passes."
+    },
+    "path_similarity": {
+      "points": 15,
+      "excluded": ["check_data_availability", "submit_report"],
+      "rule": "every pair of called tools from different tiers; in order if the lower-tier tool's first call came first; points = in order / cross-tier pairs x 15; no cross-tier pair gives full points"
+    },
+    "evidence": {
+      "points": 30,
+      "patient_question_points": 5,
+      "required_tools": {
+        "get_clinical_history": ["clinical_history"],
+        "get_cognitive_assessments": ["cognitive_assessments"],
+        "get_prior_visits": ["prior_visits"],
+        "get_mri_features": ["mri_features"],
+        "get_biomarkers": ["csf_biomarkers", "amyloid_pet", "tau_pet"]
+      },
+      "_required_tools": "A tool is required when any of its data types is available under the run's settings (case file + mask; never gold). Each required tool earns its share when it returned success before the report (a failed episode: at any point). The patient points need one question that reached the patient (answered or failed)."
+    },
+    "efficiency": {
+      "points": 20,
+      "free_calls": {"check_data_availability": 1, "diagnose_from_mri": 1, "predict_progression": 1},
+      "patient_questions": "free unless the same question was asked before (exact match after lower-casing and trimming)",
+      "counted": "every call: tool results (including unknown tools, invalid arguments, failed calls, rejected submit_report), patient questions, invalid_ask_patient; a multi-call turn counts 1 and a plain-text turn counts 1. A free call is the first call of that tool that is not invalid; an invalid call always counts.",
+      "wasted": "counted calls that are not useful; useful = the first successful, not invalid call of each required tool (required as in evidence) and the accepted submit_report. Wasted therefore covers duplicates, failed or unavailable calls, calls to tools beyond the free ones that are not required, and every invalid call.",
+      "rule": "points x minimum / (minimum + wasted); minimum = required tools + 1 (the report). Skipping a required tool never offsets a wasted call; an episode that calls each required tool once with success and submits once scores points x minimum / max(minimum, counted)."
+    },
+    "total": 100
+  }
+}

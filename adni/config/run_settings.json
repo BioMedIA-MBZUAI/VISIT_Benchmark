@@ -1,0 +1,22 @@
+{
+  "comment": "The run settings of the paper runs. Copied into every run JSON; holds no key. The server host comes from the environment variable VLLM_HOST (default localhost). With run_batch --model <key>, the server and model come from config/models.json instead; the sampling below applies either way. Set setup to a short label for where your runs happen.",
+  "setup": "vllm",
+  "backend": "openai",
+  "base_url": "http://${VLLM_HOST}:8123/v1",
+  "model": "Qwen/Qwen3.8-27B",
+  "timeout_s": 1800,
+  "thinking_control": "chat_template_kwargs",
+  "max_context": 32768,
+  "sampling": {
+    "physician": {
+      "temperature": 0.2,
+      "top_p": 0.95,
+      "top_k": 20
+    },
+    "patient": {
+      "temperature": 0.3,
+      "top_p": 0.95,
+      "top_k": 20
+    }
+  }
+}

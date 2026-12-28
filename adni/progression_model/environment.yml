@@ -1,0 +1,31 @@
+# The L2C-FNN prediction environment: the pins of the authors' predict-only
+# demo (Python 3.8.20, torch 1.9.0, numpy 1.21.2, pandas 1.1.3,
+# scikit-learn 0.23.2, scipy 1.7.1, joblib 1.1.0, optuna 2.10.0,
+# python-dateutil 2.8.2). scikit-learn must be 0.23.2: the normalisers are
+# pickled QuantileTransformer objects.
+#
+# On an Apple-silicon Mac, create it as osx-64 (runs under Rosetta): pandas
+# 1.1.3, scikit-learn 0.23.2 and scipy 1.7.1 have no arm64 wheels for 3.8.
+#   CONDA_SUBDIR=osx-64 conda env create -f progression_model/environment.yml
+#   conda activate l2c_py38 && conda config --env --set subdir osx-64
+# On macOS, PyPI's torch 1.9.0 is the CPU build (cu102 exists only for Linux);
+# no GPU is needed.
+name: l2c_py38
+channels:
+  - defaults
+dependencies:
+  - python=3.8.20
+  - pip
+  - pip:
+      - torch==1.9.0
+      - numpy==1.21.2
+      - pandas==1.1.3
+      - scikit-learn==0.23.2
+      - scipy==1.7.1
+      - joblib==1.1.0
+      - optuna==2.10.0
+      - python-dateutil==2.8.2
+      # optuna 2.10.0 does not import with SQLAlchemy 2.x.
+      - sqlalchemy<2.0
+      # For the run_l2c.py tests in this environment.
+      - pytest==7.4.4

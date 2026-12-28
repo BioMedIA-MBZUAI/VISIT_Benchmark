@@ -1,0 +1,518 @@
+{
+  "config": {
+    "bootstrap": {
+      "_comment": "Percentile CIs over cases: every repeat of a case is drawn together. The same resample draws are used for every metric of one case set.",
+      "seed": 20261118,
+      "resamples": 200,
+      "confidence": 0.95
+    },
+    "scoring": {
+      "failed_episode": "wrong",
+      "uncertain": "wrong",
+      "kappa_and_skip_level": "committed answers (CN, MCI, Dementia) only; n reported",
+      "missing_gold": "counted and left out; 36-month metrics only where a gold 36-month diagnosis exists",
+      "repeats": "an episode is one (case, rep); the bootstrap resamples cases; McNemar pairs on (case, rep)",
+      "paired_comparisons_agent_answer": "committed",
+      "_paired_comparisons_agent_answer": "Agent vs tools (MRI model, L2C-FNN) are on episodes where both have an answer: the agent's answer must be CN, MCI or Dementia; failed and Uncertain episodes are left out and counted.",
+      "infra_failures": "scored_and_listed",
+      "_infra_failures": "scored_and_listed: episodes in infra_failures.json are scored like any other and counted apart.",
+      "l2c_most_likely": "shown",
+      "_l2c_most_likely": "shown: most_likely from the probabilities as predict_progression shows them (adni_agent/progression_model.tool_output); the count of cases where it differs from the stored most_likely is reported.",
+      "l2c_dx_history_and_variant": "from the run's progression_dx_history and its mask (adni_agent/progression_model.input_variant)",
+      "mci_conversion": {
+        "index_state": "MCI",
+        "gold": "converted_24m (DX at 24 months worse than the index diagnosis)",
+        "predicted_conversion": "Dementia",
+        "failed_and_uncertain": "wrong"
+      }
+    }
+  },
+  "cases": 6,
+  "cases_with_gold": 6,
+  "run_folders": [
+    {
+      "label": "a",
+      "code_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "batch_code_commits": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "settings": {
+        "backend": "openai",
+        "model": "synthetic-model",
+        "model_reported": "synthetic-model",
+        "code_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "code_uncommitted": null,
+        "setup": "test-setup",
+        "run_settings_file": null,
+        "base_url_host": null,
+        "prompt_versions": {
+          "physician": "physician",
+          "patient": "patient"
+        },
+        "physician_prompt": "physician",
+        "patient_prompt": "patient",
+        "patient_ecog": "on",
+        "ask_patient_description": null,
+        "prompt_sha256": {
+          "physician_prompt": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "sampling": {
+          "physician": {
+            "temperature": 0.2,
+            "top_p": null,
+            "top_k": null,
+            "source": {
+              "temperature": "cli"
+            }
+          },
+          "patient": {
+            "temperature": 0.3,
+            "top_p": null,
+            "top_k": null,
+            "source": {
+              "temperature": "cli"
+            }
+          }
+        },
+        "physician_think": "on",
+        "thinking_control": null,
+        "thinking_fields_sent": null,
+        "physician_num_predict": 1000,
+        "patient_num_predict": 500,
+        "max_tokens": {
+          "physician": 1000,
+          "patient": 500
+        },
+        "max_context": 20000,
+        "timeout_s": 600,
+        "mask": "none",
+        "mask_cognitive_drugs": "off",
+        "mri_model": "on",
+        "mri_labels": "nc_mci_de",
+        "mri_thresholds": {
+          "t_nc": 0.675514008,
+          "t_de": 1.07852252
+        },
+        "progression_model": "on",
+        "progression_dx_history": "current_only",
+        "progression_model_bundle_id": "released_synthetic",
+        "progression_model_bundle_hashes": null,
+        "seed_base": 7
+      },
+      "sampling_values": {
+        "physician": {
+          "temperature": 0.2,
+          "top_p": null,
+          "top_k": null
+        },
+        "patient": {
+          "temperature": 0.3,
+          "top_p": null,
+          "top_k": null
+        }
+      },
+      "coverage": {
+        "by_group": {
+          "CN": {
+            "cases": 2,
+            "with_run": 2,
+            "missing": 0,
+            "missing_incomplete_run": 0,
+            "episodes": 2,
+            "scored": 2,
+            "success": 2,
+            "failed": 0,
+            "infra_failure": 0
+          },
+          "MCI": {
+            "cases": 3,
+            "with_run": 3,
+            "missing": 0,
+            "missing_incomplete_run": 0,
+            "episodes": 3,
+            "scored": 3,
+            "success": 2,
+            "failed": 1,
+            "infra_failure": 0
+          },
+          "Dementia": {
+            "cases": 1,
+            "with_run": 1,
+            "missing": 0,
+            "missing_incomplete_run": 0,
+            "episodes": 1,
+            "scored": 1,
+            "success": 1,
+            "failed": 0,
+            "infra_failure": 0
+          }
+        },
+        "total": {
+          "cases": 6,
+          "with_run": 6,
+          "missing": 0,
+          "missing_incomplete_run": 0,
+          "episodes": 6,
+          "scored": 6,
+          "success": 5,
+          "failed": 1,
+          "infra_failure": 0
+        },
+        "incomplete_rep_folders": 0,
+        "infra_failures_listed": 0,
+        "episodes_without_case_file": 0,
+        "repeats": [
+          1
+        ]
+      },
+      "agent_accuracy": {
+        "episodes": 6,
+        "setting": "mask=none, mask_cognitive_drugs=off, dx_history=current_only",
+        "current_state": {
+          "primary": {
+            "evaluated": 6,
+            "accuracy": 0.3333,
+            "no_gold": 0,
+            "no_prediction": 0,
+            "ci": {
+              "accuracy": [
+                0.0,
+                0.6667
+              ]
+            },
+            "confusion_matrix": {
+              "CN": {
+                "CN": 1,
+                "MCI": 1,
+                "Dementia": 0,
+                "Uncertain": 0,
+                "failed": 0
+              },
+              "MCI": {
+                "CN": 0,
+                "MCI": 1,
+                "Dementia": 0,
+                "Uncertain": 1,
+                "failed": 1
+              },
+              "Dementia": {
+                "CN": 0,
+                "MCI": 1,
+                "Dementia": 0,
+                "Uncertain": 0,
+                "failed": 0
+              }
+            },
+            "by_group": {
+              "CN": {
+                "cases": 2,
+                "correct": 1
+              },
+              "MCI": {
+                "cases": 3,
+                "correct": 1
+              },
+              "Dementia": {
+                "cases": 1,
+                "correct": 0
+              }
+            }
+          },
+          "rule": "failed and Uncertain count as wrong",
+          "quadratic_weighted_kappa": {
+            "n": 4,
+            "value": 0.4286,
+            "ci": [
+              0.0,
+              1.0
+            ],
+            "on": "committed answers"
+          },
+          "skip_level_errors": {
+            "committed_errors": 2,
+            "cn_dementia": 0,
+            "share": 0.0
+          }
+        },
+        "progression": {
+          "24m": {
+            "all": {
+              "evaluated": 6,
+              "accuracy": 0.6667,
+              "macro_f1": 0.8222,
+              "no_gold": 0,
+              "no_prediction": 0,
+              "ci": {
+                "accuracy": [
+                  0.3333,
+                  1.0
+                ],
+                "macro_f1": [
+                  0.3333,
+                  1.0
+                ]
+              }
+            }
+          },
+          "36m": {
+            "all": {
+              "evaluated": 5,
+              "accuracy": 0.6,
+              "macro_f1": 0.7778,
+              "no_gold": 1,
+              "no_prediction": 0,
+              "ci": {
+                "accuracy": [
+                  0.2,
+                  1.0
+                ],
+                "macro_f1": [
+                  0.2,
+                  1.0
+                ]
+              }
+            }
+          },
+          "mci_conversion_24m": {
+            "no_prediction": 0,
+            "primary": {
+              "converters": 1,
+              "stable": 2,
+              "true_positive": 0,
+              "true_negative": 1,
+              "sensitivity": 0.0,
+              "specificity": 0.5,
+              "ci": {
+                "sensitivity": [
+                  0.0,
+                  0.0
+                ],
+                "specificity": [
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          },
+          "rule": "scored whether or not the current state was right; failed and Uncertain are wrong",
+          "correct_state_only": {
+            "episodes": 2,
+            "24m": {
+              "all": {
+                "evaluated": 2,
+                "accuracy": 1.0,
+                "no_gold": 0,
+                "no_prediction": 0,
+                "ci": {
+                  "accuracy": [
+                    1.0,
+                    1.0
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "agent_vs_tools": {
+          "agent_answers_compared": "vs tools: committed (CN, MCI, Dementia), failed and Uncertain left out",
+          "left_out": {
+            "Uncertain": 1,
+            "failed": 1
+          },
+          "mri_model": {
+            "labels": "nc_mci_de",
+            "all": {
+              "pairs": 4,
+              "both_right": 1,
+              "rescue_agent_right_tool_wrong": 1,
+              "harm_agent_wrong_tool_right": 1,
+              "both_wrong_same_answer": 1,
+              "both_wrong_different_answer": 0,
+              "agreement": 0.5,
+              "mcnemar": {
+                "b": 1,
+                "c": 1,
+                "discordant": 2,
+                "p_value": 1.0
+              }
+            }
+          },
+          "l2c_fnn": {
+            "24m": {
+              "submitted_equals_last_call_most_likely": {
+                "episodes": 3,
+                "equal": 2,
+                "share": 0.6667
+              }
+            },
+            "36m": {
+              "submitted_equals_last_call_most_likely": {
+                "episodes": 3,
+                "equal": 2,
+                "share": 0.6667
+              }
+            }
+          }
+        }
+      },
+      "trace_evaluation": {
+        "evidence_coverage": {
+          "all_required_retrieved": {
+            "episodes": 5,
+            "of": 6,
+            "share": 0.8333,
+            "rule": "every tool the evidence component of the process score requires (a data type available in the case file under the run's settings; config process_score.evidence.required_tools) returned success before the report"
+          }
+        },
+        "patient_interview": {
+          "all": {
+            "episodes": 6,
+            "ask_before_data": {
+              "count": 6,
+              "share": 1.0
+            },
+            "distinct_questions_mean": 1.0
+          },
+          "rules": {
+            "order": "the process score's position rule (process_score.position, ParsedEpisode.order): only positioned calls count, so a rejected multi-call turn counts as no call and none of the tools it named count",
+            "ask_before_data": "the first ask_patient call comes before the first call of any process_score.data_tools tool (check_data_availability and the model tools do not count); no ask_patient call: false; a patient question and no data tool call: true",
+            "distinct_questions": "patient questions that reached the patient (answered or failed), distinct after lower-casing and trimming (as in efficiency); Q = mean per episode"
+          }
+        }
+      },
+      "process_score": {
+        "all_episodes": {
+          "all": {
+            "episodes": 6,
+            "total": {
+              "mean": 97.5238,
+              "mean_ci": [
+                93.5238,
+                100.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "shared": {
+    "episodes": 6,
+    "cases": 6
+  },
+  "tool_accuracy": {
+    "mri_model": {
+      "cases": 6,
+      "available": 5,
+      "unavailable": 1,
+      "not_built": 0,
+      "nc_mci_de": {
+        "evaluated": 5,
+        "accuracy": 0.6,
+        "no_gold": 0,
+        "no_prediction": 0,
+        "ci": {
+          "accuracy": [
+            0.2,
+            1.0
+          ]
+        },
+        "by_group": {
+          "CN": {
+            "cases": 2,
+            "correct": 1
+          },
+          "MCI": {
+            "cases": 2,
+            "correct": 1
+          },
+          "Dementia": {
+            "cases": 1,
+            "correct": 1
+          }
+        }
+      }
+    },
+    "by_setting": {
+      "mask=none, mask_cognitive_drugs=off, dx_history=current_only": {
+        "l2c_fnn": {
+          "bundle_ids": [
+            "released_synthetic"
+          ],
+          "note": "The released L2C-FNN models were trained on ADNI, including these participants: the tool's accuracy here is optimistic.",
+          "dx_history": "current_only",
+          "input_variant": "full",
+          "most_likely": "shown",
+          "available": 6,
+          "unavailable": 0,
+          "inputs": {
+            "a_gold_state": {
+              "oracle": true,
+              "label": "oracle: the gold current diagnosis (the agent never gets this input)",
+              "no_input": 0,
+              "24m": {
+                "all": {
+                  "evaluated": 6,
+                  "accuracy": 0.6667,
+                  "macro_f1": 0.6667,
+                  "no_gold": 0,
+                  "no_prediction": 0,
+                  "ci": {
+                    "accuracy": [
+                      0.3333,
+                      1.0
+                    ],
+                    "macro_f1": [
+                      0.2222,
+                      1.0
+                    ]
+                  }
+                }
+              },
+              "36m": {
+                "all": {
+                  "evaluated": 5,
+                  "accuracy": 0.6,
+                  "macro_f1": 0.4889,
+                  "no_gold": 1,
+                  "no_prediction": 0,
+                  "ci": {
+                    "accuracy": [
+                      0.2,
+                      1.0
+                    ],
+                    "macro_f1": [
+                      0.1333,
+                      1.0
+                    ]
+                  }
+                }
+              },
+              "mci_conversion_24m": {
+                "no_prediction": 0,
+                "primary": {
+                  "converters": 1,
+                  "stable": 2,
+                  "true_positive": 0,
+                  "true_negative": 2,
+                  "sensitivity": 0.0,
+                  "specificity": 1.0,
+                  "ci": {
+                    "sensitivity": [
+                      0.0,
+                      0.0
+                    ],
+                    "specificity": [
+                      1.0,
+                      1.0
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

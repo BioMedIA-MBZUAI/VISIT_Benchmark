@@ -1,0 +1,14 @@
+{
+  "about": "PET QC flag codes and the codes whose rows are excluded from selection (index view and prior visits) for amyloid and tau PET. Read by adni_agent/adni_adapter.py.",
+  "source": "ADNI data dictionary (DATADIC.csv), tables UCBERKELEY_AMY_6MM and UCBERKELEY_TAU_6MM, field qc_flag. Its description says the flag comes from visual inspection and lists the five codes and their meanings given under codes below; the UC Berkeley PET processing-methods documents on LONI give the details. The CODE column is empty for this field, so the codes are written out here.",
+  "column": "QC_FLAG",
+  "tables": ["amyloid_pet", "tau_pet"],
+  "codes": {
+    "2": "Pass",
+    "1": "Partial pass",
+    "0": "Fail",
+    "-1": "Not assessed",
+    "-2": "Cannot be processed"
+  },
+  "excluded": ["0", "-2"]
+}
