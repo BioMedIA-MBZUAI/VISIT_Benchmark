@@ -1,0 +1,54 @@
+# ADNI: data, built cases, run outputs and model weights never go in the repository
+# (ADNI data use agreement). Set ADNI_DATA_DIR and ADNI_WORK_DIR to folders outside it;
+# data/ and work/ are only the defaults.
+data/
+work/
+generated/
+generated*/
+runs/
+*_DO_NOT_SHARE*
+# MRI-model and L2C-FNN results, QC images and QC ratings
+qiu_outputs/
+mri_results/
+l2c_results/
+qc/
+qc_*.csv
+qc_review*.csv
+key_DO_NOT_OPEN.csv
+idaSearch*
+# Tables, images and archives
+*.csv
+*.csv.gz
+*.tsv
+*.nii
+*.nii.gz
+*.dcm
+*.npy
+*.npz
+*.png
+*.jpg
+*.jpeg
+*.zip
+# Model weights and checkpoints (Qiu et al. weights, the released L2C-FNN bundle, nnU-Net, ...)
+models/
+checkpoint_dir/
+tb_log/
+progression_model/vendor/zhang2025_l2cfnn/predict_only/pretrained_model/
+*.pt
+*.pth
+*.ckpt
+*.joblib
+*.safetensors
+# Environments and local files
+.venv/
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# Exceptions (these hold no participant data):
+# the synthetic sample case (the root rule cases/ would hide it),
+!sample_data/cases/
+# and the vendored L2C-FNN model code, in a folder named models/.
+!progression_model/vendor/zhang2025_l2cfnn/models/

@@ -1,0 +1,23 @@
+{
+  "case_id": "sample_001",
+  "gold_cognitive_state": "MCI",
+  "gold_progression": {
+    "dx_at_24m": null,
+    "dx_at_36m": null,
+    "converted_24m": null
+  },
+  "gold_amyloid_status": "Positive",
+  "gold_tau_status": "Indeterminate",
+  "required_tools": [
+    "check_data_availability",
+    "ask_patient",
+    "get_cognitive_assessments",
+    "get_biomarkers",
+    "submit_report"
+  ],
+  "optional_tools": [
+    "get_clinical_history",
+    "get_mri_features"
+  ],
+  "forbidden_tools": []
+}

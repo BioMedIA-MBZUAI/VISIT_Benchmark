@@ -1,0 +1,13 @@
+# Cases, encounters and scoring (Python 3.12). Pinned to the versions the paper's runs used.
+pydantic==2.14.1
+httpx==0.28.1
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+pandas==3.1.1         # cohort selection (cohort/)
+nibabel==5.5.0        # MRI checks in mri_model/ and its tests
+pytest==9.1.1
+# Separate environments, not installed from this file:
+#   mri_model/requirements.txt        Qiu et al. 2022 MRI model (torch), plus FSL and dcm2niix
+#   progression_model/environment.yml L2C-FNN (Python 3.8, torch 1.9, scikit-learn 0.23.2)
+#   vLLM in its own environment for serving the models (vllm==0.31; Inkling 2 Mini needs a nightly >= 0.34)

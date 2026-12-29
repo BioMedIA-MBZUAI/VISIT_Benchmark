@@ -1,0 +1,103 @@
+{
+  "comment": "One entry per model the agent can run on (scripts/model_registry.py), under its key, which is what --model takes; served_name is the id exactly as GET <base_url>/models lists it; base_url is the default server; its host is written ${VLLM_HOST} and taken from the environment variable VLLM_HOST (default localhost); --base-url overrides it for one run; the patient plays on the same model and server. thinking_supported: whether the model can think; thinking_control: how --physician-think is sent (none, chat_template_kwargs = enable_thinking true/false, reasoning_effort); the patient always sends thinking off where the control can say so. mid_conversation_system_allowed: whether the chat template accepts a system message after the first message; false makes the runner send the physician's runtime feedback as a user message instead. null means not checked yet: the runner refuses the model until the value has been checked against the server and filled in. A served_name starting with TODO is refused too. Optional system_prompt_thinking {\"on\": \"/think\", \"off\": \"/no_think\"} (with thinking_control none) for a template that switches thinking by a word in the system prompt (Nemotron Nano v2): the word is appended on its own line to each agent's system prompt when sent, the physician's per --physician-think, the patient's always off. Optional reasoning_in_content \"keep\" for a server that returns the reasoning inside message.content before </think>: the history keeps the content as sent; for the record only, the text before the first </think> becomes the trace's thinking with a reasoning-token estimate (server /tokenize, else output tokens as an upper bound); no thinking_budget with it. Optional client_thinking_budget (tokens, only with reasoning_in_content keep; NVIDIA's ThinkingBudgetClient for Nemotron Nano v2): when the physician thinks, its chat request gets max_tokens = budget; a response that stops there is continued by the client in one /v1/completions request (the server's own prompt tokens from /tokenize, the response's text, plus \".\\n</think>\\n\\n\" when it had no </think>), with max_tokens = the physician's cap minus the assistant tokens so far; the whole output as produced (first text, closing text, continuation) is parsed as vLLM's nemotron_json parser does and checked like a server-parsed call; the history keeps the whole content as produced; each physician call's usage gets client_thinking_budget (cut or not, path, tokens of each part). Optional thinking_budget (tokens, chat_template_kwargs models only): when set and the physician thinks, its requests also carry chat_template_kwargs reasoning_budget = budget and a top-level thinking_token_budget = budget + 128; the patient never thinks. The paper set it from the p99 of other models' physician reasoning tokens per call, rounded up to 256. Optional reasoning_effort_levels {\"on\": \"<level>\", \"off\": \"<level>\"} (with thinking_control none; levels none, minimal, low, medium, high, xhigh, max) for a model whose renderer sets thinking by a reasoning_effort variable rather than enable_thinking (Inkling 2 Mini): sent as chat_template_kwargs reasoning_effort, the physician's level per --physician-think (on/off from this field, low/medium/high/xhigh as named), the patient's always the off level; the run JSON records each agent's reasoning_effort_sent. Never put an API key here: the servers need none.",
+  "models": {
+    "qwen3.8-27b": {
+      "served_name": "Qwen/Qwen3.8-27B",
+      "base_url": "http://${VLLM_HOST}:8123/v1",
+      "thinking_supported": true,
+      "thinking_control": "chat_template_kwargs",
+      "mid_conversation_system_allowed": true,
+      "verified": "Checked: tool calls, thinking on/off."
+    },
+    "gemma-4-31b": {
+      "served_name": "google/gemma-4-31B-it",
+      "base_url": "http://${VLLM_HOST}:8124/v1",
+      "thinking_supported": true,
+      "thinking_control": "chat_template_kwargs",
+      "mid_conversation_system_allowed": true,
+      "verified": null
+    },
+    "nemotron-3-nano-omni-30b-a3b": {
+      "served_name": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
+      "base_url": "http://${VLLM_HOST}:8125/v1",
+      "thinking_supported": true,
+      "thinking_control": "chat_template_kwargs",
+      "mid_conversation_system_allowed": true,
+      "verified": "Checked: all checks pass (tool calls with thinking on and off, tool result history, mid-conversation system accepted, thinking on/off, thinking_budget 4096 sent and accepted; max_model_len 65536). thinking_token_budget is enforced by the server.",
+      "thinking_budget": 4096
+    },
+    "qwen3.5-9b": {
+      "served_name": "Qwen/Qwen3.5-9B",
+      "base_url": "http://${VLLM_HOST}:8126/v1",
+      "thinking_supported": true,
+      "thinking_control": "chat_template_kwargs",
+      "mid_conversation_system_allowed": false,
+      "verified": "Checked: tool calls, thinking on/off; mid-conversation system refused (sent as user). thinking_token_budget is enforced by the server; the reasoning_budget kwarg has no effect on its template.",
+      "thinking_budget": 4096
+    },
+    "gemma-4-12b": {
+      "served_name": "google/gemma-4-12B-it",
+      "base_url": "http://${VLLM_HOST}:8127/v1",
+      "thinking_supported": true,
+      "thinking_control": "chat_template_kwargs",
+      "mid_conversation_system_allowed": true,
+      "verified": "Checked: all checks pass."
+    },
+    "nemotron-nano-12b-v2-vl": {
+      "served_name": "nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16",
+      "base_url": "http://${VLLM_HOST}:8128/v1",
+      "thinking_supported": true,
+      "thinking_control": "none",
+      "mid_conversation_system_allowed": true,
+      "verified": "Checked with reasoning_in_content keep: all checks pass (tool calls, mid-conversation system; /think and /no_think switch thinking, enable_thinking does not).",
+      "system_prompt_thinking": {
+        "on": "/think",
+        "off": "/no_think"
+      },
+      "reasoning_in_content": "keep",
+      "client_thinking_budget": 4096,
+      "notes": "Served without a reasoning parser: the reasoning arrives in message.content before </think> and stays in the physician's history as sent. For the record only, the text before the first </think> is the trace's thinking, with a /tokenize reasoning-token estimate. No server-side thinking_budget: it cannot be enforced without a reasoning parser. client_thinking_budget 4096 is enforced by the client, as NVIDIA's ThinkingBudgetClient does. The chat continuation (continue_final_message) is refused because the template drops the text before </think> from assistant messages, and a request chat_template is refused (no --trust-request-chat-template), so the continuation goes to /v1/completions; there the client-parsed <TOOLCALL> gives the same tool calls as the server's parser."
+    },
+    "glm-4.6v-fp8": {
+      "served_name": "zai-org/GLM-4.6V-FP8",
+      "base_url": "http://${VLLM_HOST}:8129/v1",
+      "thinking_supported": true,
+      "thinking_control": "chat_template_kwargs",
+      "mid_conversation_system_allowed": true,
+      "tool_call_repair": "glm",
+      "verified": "Checked: all checks pass (tool calls with thinking on and off, tool result history, mid-conversation system accepted, thinking on/off via chat_template_kwargs enable_thinking; max_model_len 32768). thinking_token_budget is enforced by the server's hard stop; the reasoning_budget kwarg has no visible effect. thinking_budget 4096 because without a budget the report turn's thinking can loop until the output cap. A call written as text in content instead of <tool_call> is read by the GLM tool-call repair (tool_call_repair glm).",
+      "thinking_budget": 4096
+    },
+    "glm-4.6v-flash": {
+      "served_name": "zai-org/GLM-4.6V-Flash",
+      "base_url": "http://${VLLM_HOST}:8130/v1",
+      "thinking_supported": true,
+      "thinking_control": "chat_template_kwargs",
+      "mid_conversation_system_allowed": true,
+      "tool_call_repair": "glm",
+      "verified": "Checked: all checks pass (tool calls with thinking on and off, tool result history, mid-conversation system accepted, thinking on/off via chat_template_kwargs enable_thinking; max_model_len 32768); no thinking_budget (full thinking)."
+    },
+    "inkling-2-mini": {
+      "served_name": "thinkingmachines/Inkling-2-Mini",
+      "base_url": "http://${VLLM_HOST}:8131/v1",
+      "thinking_supported": true,
+      "thinking_control": "none",
+      "mid_conversation_system_allowed": true,
+      "reasoning_effort_levels": {
+        "on": "high",
+        "off": "none"
+      },
+      "verified": "Checked with reasoning_effort_levels high/none: served name listed, max_model_len 32768, native tool calls with thinking on and off, tool result history and mid-conversation system accepted, thinking on PASS; thinking off WARN: some reasoning still comes back at none, so the patient's reasoning counts toward its output cap.",
+      "notes": "Physician reasoning_effort high (the renderer's default, sent explicitly), patient none (the lowest level; the model card says it does not fully switch reasoning off). Sent as chat_template_kwargs reasoning_effort (reasoning_effort_levels); enable_thinking is ignored by Inkling. vLLM renders Inkling 2 natively (no Jinja template): the level comes from chat_template_kwargs reasoning_effort and is written as its own system block after the tool declarations and leading system messages. Needs a vLLM nightly."
+    },
+    "medgemma-2-26b-a4b": {
+      "served_name": "google/medgemma-2-26B-A4B-it",
+      "base_url": "http://${VLLM_HOST}:8132/v1",
+      "thinking_supported": true,
+      "thinking_control": "chat_template_kwargs",
+      "mid_conversation_system_allowed": true,
+      "verified": "Checked: all checks pass (served name listed, max_model_len 32768, native tool calls with thinking on and off, tool result history and mid-conversation system accepted, thinking on/off via chat_template_kwargs enable_thinking).",
+      "notes": "MedGemma 2 26B MoE (A4B) is Gemma 4 26B-A4B post-trained on medical data, with the same chat template as google/gemma-4-26B-A4B-it. Thinking as for gemma-4-31b and gemma-4-12b: chat_template_kwargs enable_thinking; reasoning is split into message.reasoning by vLLM's --reasoning-parser gemma4. Native tool calls need --enable-auto-tool-choice --tool-call-parser gemma4 on the server. Sampling and output caps are the same as for the other models (config/run_settings.json and the runner flags), not the model card's defaults."
+    }
+  }
+}

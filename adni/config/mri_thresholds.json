@@ -1,0 +1,101 @@
+{
+  "t_nc": 0.675514008,
+  "t_de": 1.07852252,
+  "source": "recovered",
+  "rule": "All five folds' NACC validation predictions found: each fold's T_NC and T_DE from the authors' COG_thresholding, averaged over folds. Any fold missing: T_NC = 0.5, T_DE = 1.5 (code defaults). Never mixed. Fixed before any ADNI result.",
+  "labels": {
+    "nc_mci_de": "score < T_NC -> CN; T_NC <= score <= T_DE -> MCI; score > T_DE -> Dementia"
+  },
+  "qiu_repository": "https://github.com/vkola-lab/ncomms2022",
+  "qiu_commit_expected": "e68d9b651e4200f56b5970458be417df82167a7b",
+  "qiu_commit_found": "e68d9b651e4200f56b5970458be417df82167a7b",
+  "missing_folds": [],
+  "per_fold": [
+    {
+      "fold": 0,
+      "source_file": "tb_log/CNN_baseline_new_cross0/valid_eval.csv",
+      "found": true,
+      "sha256": "d2e28ae510bc34cd37234fc117f70c035f59b336996ddc119a4b416494787337",
+      "t_nc": 0.6323579,
+      "t_de": 1.052705,
+      "rows": 963,
+      "stored_cog_pred_agrees": 957
+    },
+    {
+      "fold": 1,
+      "source_file": "tb_log/CNN_baseline_new_cross1/valid_eval.csv",
+      "found": true,
+      "sha256": "0349885fd01f290d37d5474559305bfcf0846b10cd6bf47e4c7f8b21b1561d98",
+      "t_nc": 0.74311143,
+      "t_de": 1.077572,
+      "rows": 965,
+      "stored_cog_pred_agrees": 853
+    },
+    {
+      "fold": 2,
+      "source_file": "tb_log/CNN_baseline_new_cross2/valid_eval.csv",
+      "found": true,
+      "sha256": "91a10aca12bad893d5c446afb80cad54a23372b9291e4c6ac3c24166c75f7d8b",
+      "t_nc": 0.69545305,
+      "t_de": 1.17861,
+      "rows": 965,
+      "stored_cog_pred_agrees": 840
+    },
+    {
+      "fold": 3,
+      "source_file": "tb_log/CNN_baseline_new_cross3/valid_eval.csv",
+      "found": true,
+      "sha256": "4f95dba0c821e6fa8d503ba308f6d413e26c37bf3996a62b3c647ef99dd81ec3",
+      "t_nc": 0.6470809,
+      "t_de": 1.0071046,
+      "rows": 965,
+      "stored_cog_pred_agrees": 917
+    },
+    {
+      "fold": 4,
+      "source_file": "tb_log/CNN_baseline_new_cross4/valid_eval.csv",
+      "found": true,
+      "sha256": "308d63fd9899465357f74a72b0a86a47ff0a1a07f451e51ffc1ac97db940fdd3",
+      "t_nc": 0.65956676,
+      "t_de": 1.076621,
+      "rows": 964,
+      "stored_cog_pred_agrees": 951
+    }
+  ],
+  "preprocessing": {
+    "rule_version": "v3",
+    "status": "primary_variant is set by hand after the blind QC of both variants (make_qc_comparison.py --score)",
+    "script": "mri_model/preprocess.sh",
+    "variants": {
+      "bet_B": {
+        "step7": "bet T1_MNI.nii T1_MNI_brain.nii -B -f <f> -g <g> -m, then fslmaths T1_MNI.nii -mas T1_MNI_brain_mask T1_MNI_brain.nii",
+        "reason": "-B (bias field and neck cleanup) in place of -R, used for its mask only: -B works on a bias-corrected copy, so the brain image is the registered head masked with the -B mask (the authors' intensities). bet's variations are mutually exclusive, so -B and -R cannot be combined. -f 0.45 as the authors' pipeline_config.json."
+      },
+      "mnimask": {
+        "step7": "bet T1_MNI.nii T1_MNI_brain.nii -R -f <f> -g <g> -m, then the brain and its mask -mas $FSLDIR/data/standard/MNI152_T1_1mm_brain_mask_dil",
+        "reason": "The authors' bet -R at their step-7 comment value 0.30 keeps the top of the brain; the dilated MNI brain mask (same grid as the registration reference, checked before a run) removes neck and face tissue far from the brain."
+      }
+    },
+    "f": {
+      "bet_B": "0.45",
+      "mnimask": "0.30"
+    },
+    "g": "0.0",
+    "fallback": "other_variant",
+    "primary_variant": "mnimask",
+    "rule": "Each variant at its fixed -f and -g 0; no -f retries. Per case: the primary variant if its QC is pass, otherwise the other variant if its QC is pass, otherwise unavailable. A preprocessing crash counts as not pass.",
+    "qc_values": {
+      "pass": "Brain fully inside, no non-brain tissue, aligned: the result is used.",
+      "fail_tissue": "Non-brain tissue left (skull, skull base, eyes, jaw muscles, neck): not pass; no retry.",
+      "fail_cut": "Brain tissue removed: not pass; no retry.",
+      "fail_other": "Motion, artefact, broken image or misregistration: a bet setting cannot fix it, so no retry; unavailable."
+    },
+    "unavailable_reasons": {
+      "missing_image": "No original image for the case; never preprocessed.",
+      "fail_both": "Both variants preprocessed and rated, neither pass.",
+      "crash_both": "Preprocessing crashed under both variants.",
+      "crash_and_fail": "Preprocessing crashed under one variant; the other is not pass."
+    }
+  },
+  "note": "The COG_pred column stored in the validation files agrees with each fold's recovered thresholds for only 840-957 rows per fold (stored_cog_pred_agrees); the files were probably regenerated after the thresholds were chosen. The rule is unchanged."
+}

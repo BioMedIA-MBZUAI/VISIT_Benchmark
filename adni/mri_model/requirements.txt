@@ -1,0 +1,8 @@
+# Environment for mri_model/run_qiu.py only (not needed for episodes).
+# torch, numpy and matplotlib follow vkola-lab/ncomms2022 requirements.txt.
+# For CUDA wheels: pip install torch==2.0.0 --index-url https://download.pytorch.org/whl/cu118
+torch==2.0.0
+numpy==1.24.3
+matplotlib==3.7.1
+nibabel==5.1.0
+pydantic>=2.0,<3.0
